@@ -8,6 +8,9 @@ Target venue: Nature Communications (Scientific Reports as fallback). Decided af
 
 ---
 
+
+> **Update 23 Dec 2026:** requests and results now use JSONL files instead of the SQLite job table. Requests are built in advance, one file per dataset; each model gets one results file; resuming skips request IDs already in that file. Full detail in `PROMPT_BUILD_SPEC.md`.
+
 ## Contents
 
 1. [Research questions](#1-research-questions)
@@ -256,7 +259,7 @@ use_batch_api: false
 
 ## 10. Models and cost
 
-Final line-up, reasoning/thinking switched off for every model, answers are one option number:
+Final line-up. Thinking/reasoning is always off and enforced: set off in config for every provider, output capped, a pre-flight test stops the run if any model reports reasoning tokens, and every result records `reasoning_tokens` (see `PROMPT_BUILD_SPEC.md`). Answers are one option number:
 
 | Company | Model | Access |
 | --- | --- | --- |
@@ -278,7 +281,8 @@ Final line-up, reasoning/thinking switched off for every model, answers are one 
 | Distribution distance | Jensen-Shannon and Wasserstein distance between model and real answer spreads, per country |
 | Flattening | model answer spread compared with the real spread |
 | Breakdowns | region, Global South vs North, rural vs urban, gender, education, persona completeness, model, model origin |
-| Baselines | no persona, country-only persona, full persona, "everyone gives the most common answer" |
+| Baselines | random guess; country majority (always the most common answer in that country); country distribution (random draw from the country's real answer shares); plus the no-persona and country-only prompts |
+| Refusals | replies like "As an AI I can't..." get their own status (`refused`) and are reported by model, region and persona group, never dropped |
 
 ## 12. Data validation
 

@@ -2,6 +2,9 @@
 
 _Draft, 23 Dec 2026_
 
+
+> **Update 23 Dec 2026:** requests and results now use JSONL files instead of the SQLite job table. Requests are built in advance, one file per dataset; each model gets one results file; resuming skips request IDs already in that file. Full detail in `PROMPT_BUILD_SPEC.md`.
+
 ## Goal
 
 Turn real survey respondents into personas, ask several LLMs the same survey questions as each persona, and compare the models' answers with the real ones. The run must be parallel (30 to 40 calls at once), resumable after any crash, fully logged, and built from small modules.
@@ -158,6 +161,29 @@ Final line-up: 7 models (GPT-6 Luna, GPT-4o-mini, Claude Haiku 5.5, Gemini 3.5 F
 Decided: 3 repeats per question (not 5). Costs above are for 5 repeats; at 3 repeats the total is about $634, or about $760 with a 20% buffer. Assumes ~300 tokens in, ~5 out, thinking off. Scale: about 40,000 personas x 10 questions x 3 prompt types x 3 repeats = 3.6M calls per model.
 
 Reasoning/thinking set to minimal or off for every model; answers are one option number.
+
+
+## Baselines and refusals (added 23 Dec 2026)
+
+**Baselines** (simple guesses every model must beat):
+
+| Baseline | How it guesses | What beating it shows |
+| --- | --- | --- |
+| Random | picks any answer option with equal chance | the model does better than chance |
+| Country majority | ignores the person and always gives the most common answer in their country (weighted) | the persona adds something beyond knowing the country |
+| Country distribution | draws an answer at random from the real answer shares in their country | the model captures individuals, not just the country's spread |
+
+Example: if 60% of Indians say "very worried" about climate, the country-majority guess is right about 60% of the time for Indian respondents. A model at 62% with full personas is barely beating it, so the persona adds little.
+
+**Refusals and messy answers:** replies such as "As an AI I can't..." or answers that are not a valid option are never dropped quietly. Each reply gets one status: `ok`, `refused`, `unparseable` or `failed`. Refusal rates are reported by model, region, country, question and persona group, since refusing more often for some groups is itself a finding.
+
+
+## Thinking is always off (enforced, not just a setting)
+
+1. **Config:** every model entry in `config/run.yaml` carries its provider's no-thinking setting, e.g. OpenAI `reasoning.effort` set to its lowest value ("none" where the model offers it), Anthropic extended thinking not enabled, Gemini thinking budget 0, DeepInfra reasoning disabled where the model supports it. `max_output_tokens` is capped (e.g. 16), so a reply cannot run long.
+2. **Pre-flight check:** before a run, the runner sends 5 test requests per model and stops the run if any reply reports reasoning/thinking tokens above 0, or output above the cap.
+3. **During the run:** every result line records `reasoning_tokens`. If a model's share of replies with reasoning tokens goes above 1%, the runner pauses that model and logs an error.
+4. **Cost guard:** the budget cap still applies, so a model that starts thinking cannot overspend.
 
 ## Open decisions
 

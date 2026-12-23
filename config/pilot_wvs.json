@@ -1,0 +1,15 @@
+{
+  "run_id": "pilot_wvs",
+  "seed": 42,
+  "datasets": ["WVS_W7"],
+  "countries": ["IND", "PAK", "NGA", "BRA", "DEU"],
+  "sample_per_country": 50,
+  "questions": ["Q111", "Q71"],
+  "prompt_types": ["none", "country", "full"],
+  "repeats": 3,
+  "min_age": 18,
+  "core_fields": ["country", "age", "gender", "education", "urban_rural"],
+  "build_dir": "build/pilot_wvs",
+  "system_prompt": "Answer the survey question as the person described would answer it. Reply with the number of one option only.",
+  "template_version": "persona_v1"
+}

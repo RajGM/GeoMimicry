@@ -1,1 +1,8 @@
 /Data
+/build
+/runs
+.env
+node_modules/
+__pycache__/
+test_run_output.txt
+full_pilot_output.txt

@@ -1,0 +1,10 @@
+{
+  "name": "geomimicry",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test-run": "node runner/run.mjs --requests build/pilot_wvs/requests/WVS_W7.jsonl --model gpt-4o-mini --concurrency 45 --limit 200",
+    "mock-run": "node runner/run.mjs --requests build/pilot_wvs/requests/WVS_W7.jsonl --mock --limit 200"
+  }
+}
